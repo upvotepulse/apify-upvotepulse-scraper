@@ -1,14 +1,14 @@
 {
-  "actorSpecification": 1,
-  "fields": {
-    "$schema": "http://json-schema.org/draft-07/schema#",
-    "type": "object",
-    "properties": {
-      "records": {
-        "type": "string",
-        "title": "Reddit records",
-        "template": "{{links.apiDefaultDatasetUrl}}/items"
-      }
+  "actorOutputSchemaVersion": 1,
+  "title": "Reddit Public Data Scraper Output",
+  "description": "Extracted public Reddit records and run summary.",
+  "type": "object",
+  "properties": {
+    "records": {
+      "type": "string",
+      "title": "Reddit records",
+      "description": "Default dataset containing normalized public Reddit records.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
     }
   }
 }
