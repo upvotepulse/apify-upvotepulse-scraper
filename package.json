@@ -1,0 +1,17 @@
+{
+  "name": "upvotepulse-reddit-public-data-scraper",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only public Reddit scraper powered by UpvotePulse (Pay-Per-Event).",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test test/main.test.js"
+  },
+  "dependencies": {
+    "apify": "^3.4.0"
+  }
+}

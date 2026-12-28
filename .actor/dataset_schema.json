@@ -1,0 +1,24 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Reddit Data Overview",
+      "transformation": {
+        "fields": [
+          "id",
+          "subreddit",
+          "title",
+          "author",
+          "score",
+          "num_comments",
+          "permalink",
+          "created_utc"
+        ]
+      },
+      "display": {
+        "component": "table"
+      }
+    }
+  }
+}

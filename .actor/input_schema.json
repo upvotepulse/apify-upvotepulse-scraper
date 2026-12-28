@@ -1,0 +1,106 @@
+{
+  "title": "Reddit Public Data Scraper Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Extraction mode",
+      "type": "string",
+      "description": "Select the public Reddit resource to read.",
+      "enum": [
+        "subreddit_posts",
+        "post",
+        "post_comments",
+        "search",
+        "user_overview",
+        "user_posts"
+      ],
+      "enumTitles": [
+        "Subreddit posts",
+        "Single post detail",
+        "Post comment tree",
+        "Keyword search",
+        "User profile overview",
+        "User posts & comments"
+      ],
+      "default": "subreddit_posts"
+    },
+    "subreddit": {
+      "title": "Subreddit",
+      "type": "string",
+      "description": "Subreddit name without the r/ prefix (required for subreddit_posts; optional filter for search).",
+      "editor": "textfield",
+      "prefill": "saas"
+    },
+    "query": {
+      "title": "Search query",
+      "type": "string",
+      "description": "Keyword search query (required for search mode, max 256 characters).",
+      "editor": "textfield"
+    },
+    "postId": {
+      "title": "Post ID",
+      "type": "string",
+      "description": "Base36 Reddit post ID or t3_* fullname (for post and post_comments modes).",
+      "editor": "textfield"
+    },
+    "postUrl": {
+      "title": "Post URL",
+      "type": "string",
+      "description": "Public reddit.com or redd.it post permalink (alternative for post mode).",
+      "editor": "textfield"
+    },
+    "username": {
+      "title": "Username",
+      "type": "string",
+      "description": "Reddit username without the u/ prefix (required for user_overview and user_posts).",
+      "editor": "textfield"
+    },
+    "sort": {
+      "title": "Sort order",
+      "type": "string",
+      "description": "Sort option compatible with the selected mode (new, hot, top, rising, relevance, best, controversial, comments).",
+      "editor": "textfield",
+      "default": "new"
+    },
+    "time": {
+      "title": "Time window",
+      "type": "string",
+      "description": "Time window filter for subreddit_posts and search modes.",
+      "enum": ["hour", "day", "week", "month", "year", "all"],
+      "default": "day"
+    },
+    "activityType": {
+      "title": "User activity type",
+      "type": "string",
+      "description": "Activity filter for user_posts mode.",
+      "enum": ["submitted", "comments", "overview"],
+      "default": "submitted"
+    },
+    "depth": {
+      "title": "Comment tree depth",
+      "type": "integer",
+      "description": "Maximum nesting depth for post_comments mode (1-8).",
+      "minimum": 1,
+      "maximum": 8,
+      "default": 4
+    },
+    "limit": {
+      "title": "Items per page",
+      "type": "integer",
+      "description": "Items requested per page (1-100; search supports 1-25).",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 25
+    },
+    "maxPages": {
+      "title": "Max pages",
+      "type": "integer",
+      "description": "Maximum pages to fetch for paginated modes (subreddit_posts, search, user_posts).",
+      "minimum": 1,
+      "maximum": 10,
+      "default": 1
+    }
+  },
+  "required": ["mode"]
+}

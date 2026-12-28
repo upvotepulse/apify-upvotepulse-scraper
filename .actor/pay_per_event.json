@@ -1,0 +1,23 @@
+[
+  {
+    "apify-actor-start": {
+      "eventTitle": "Actor start",
+      "eventDescription": "Flat startup fee per run covering container initialization.",
+      "eventPriceUsd": 0.001
+    }
+  },
+  {
+    "reddit-page-fetched": {
+      "eventTitle": "Reddit data page fetched",
+      "eventDescription": "Per successful HTTP 200 page returning at least 1 item across subreddit posts, post detail, keyword search, user profile overview, or user activity.",
+      "eventPriceUsd": 0.005
+    }
+  },
+  {
+    "reddit-comments-fetched": {
+      "eventTitle": "Reddit comment tree fetched",
+      "eventDescription": "Per successful HTTP 200 comment tree request returning at least 1 comment.",
+      "eventPriceUsd": 0.006
+    }
+  }
+]
