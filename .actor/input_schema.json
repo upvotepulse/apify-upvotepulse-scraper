@@ -59,16 +59,14 @@
     "sort": {
       "title": "Sort order",
       "type": "string",
-      "description": "Sort option compatible with the selected mode (new, hot, top, rising, relevance, best, controversial, comments).",
-      "editor": "textfield",
-      "default": "new"
+      "description": "subreddit_posts accepts new (default), hot, top, or rising. post_comments accepts top (default), best, new, or controversial. search accepts new (default), relevance, top, or comments. user_posts accepts new (default) or top.",
+      "editor": "textfield"
     },
     "time": {
       "title": "Time window",
       "type": "string",
-      "description": "Time window filter for subreddit_posts and search modes.",
-      "enum": ["hour", "day", "week", "month", "year", "all"],
-      "default": "day"
+      "description": "The time window defaults to day for subreddit_posts and week for search.",
+      "enum": ["hour", "day", "week", "month", "year", "all"]
     },
     "activityType": {
       "title": "User activity type",
@@ -88,7 +86,7 @@
     "limit": {
       "title": "Items per page",
       "type": "integer",
-      "description": "Items requested per page (1-100; search supports 1-25).",
+      "description": "The default is 25 items per page. search supports 1-25 items per page and caps higher limits at 25. subreddit_posts, post_comments, and user_posts accept 1-100.",
       "minimum": 1,
       "maximum": 100,
       "default": 25

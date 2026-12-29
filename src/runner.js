@@ -1,6 +1,11 @@
+import { setTimeout as sleep } from 'node:timers/promises'
+
 const DEFAULT_BASE_URL = 'https://upvotepulse.com'
 const DEFAULT_MAX_PAGES = 1
 const MAX_ALLOWED_PAGES = 10
+const SEARCH_MAX_LIMIT = 25
+const MAX_RETRY_DELAY_MS = 30_000
+const RETRYABLE_STATUSES = new Set([429, 502, 503])
 
 const PAGINATED_MODES = new Set(['subreddit_posts', 'search', 'user_posts'])
 
@@ -86,7 +91,7 @@ export function resolveRequestSpec(input) {
         ...(subreddit ? { subreddit } : {}),
         sort: sort || 'new',
         time: time || 'week',
-        limit: Math.max(1, Math.min(25, rawLimit)),
+        limit: Math.max(1, Math.min(SEARCH_MAX_LIMIT, rawLimit)),
       }
       return {
         mode,
@@ -114,13 +119,19 @@ export function resolveRequestSpec(input) {
       if (!username) {
         throw new Error('username is required when mode is user_posts.')
       }
+      if (
+        (input.sort != null && typeof input.sort !== 'string') ||
+        !['', 'new', 'top'].includes(sort)
+      ) {
+        throw new Error('Invalid user_posts sort. Choose "new" or "top".')
+      }
       const activityType = String(input?.activityType ?? 'submitted').trim()
       const params = {
         username,
         type: ['submitted', 'comments', 'overview'].includes(activityType)
           ? activityType
           : 'submitted',
-        sort: sort === 'top' ? 'top' : 'new',
+        sort: sort || 'new',
         limit: Math.max(1, Math.min(100, rawLimit)),
       }
       return {
@@ -151,11 +162,28 @@ export function buildRequestUrl(baseUrl, path, params, cursor) {
   return url
 }
 
+function retryDelayMs(retryAfter, retry) {
+  let delay = 1_000 * 2 ** retry
+  if (retryAfter) {
+    const seconds = Number(retryAfter)
+    const requested = Number.isFinite(seconds)
+      ? seconds * 1_000
+      : Date.parse(retryAfter) - Date.now()
+    if (Number.isFinite(requested)) {
+      delay = requested
+    }
+  }
+  return Math.max(0, Math.min(MAX_RETRY_DELAY_MS, delay))
+}
+
 export async function runScraper({
   input,
   apiKey,
   baseUrl = DEFAULT_BASE_URL,
   fetchImpl = globalThis.fetch,
+  sleepImpl = sleep,
+  maxRetries = 2,
+  requestTimeoutMs = 30_000,
   charge,
   pushData,
   log = console,
@@ -164,8 +192,33 @@ export async function runScraper({
   if (!trimmedKey) {
     throw new Error('UPVOTEPULSE_API_KEY secret is required.')
   }
+  if (!Number.isSafeInteger(maxRetries) || maxRetries < 0) {
+    throw new RangeError('maxRetries must be a non-negative integer.')
+  }
 
   const spec = resolveRequestSpec(input)
+  if (spec.mode === 'search' && Number(input.limit) > SEARCH_MAX_LIMIT) {
+    log.warn?.(`Search limit ${input.limit} capped at ${SEARCH_MAX_LIMIT} items per page.`)
+  }
+
+  async function fetchPage(url) {
+    for (let retry = 0; ; retry += 1) {
+      const response = await fetchImpl(url, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${trimmedKey}`,
+          Accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(requestTimeoutMs),
+      })
+      if (!RETRYABLE_STATUSES.has(response.status) || retry >= maxRetries) {
+        return response
+      }
+      await response.body?.cancel()
+      await sleepImpl(retryDelayMs(response.headers?.get('Retry-After'), retry))
+    }
+  }
+
   let cursor = null
   let pagesFetched = 0
   let itemsPushed = 0
@@ -174,15 +227,11 @@ export async function runScraper({
 
   for (let page = 1; page <= spec.maxPages; page += 1) {
     const url = buildRequestUrl(baseUrl, spec.path, spec.params, cursor)
-    const response = await fetchImpl(url, {
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${trimmedKey}`,
-        Accept: 'application/json',
-      },
+    const response = await fetchPage(url)
+    const body = await response.json().catch((error) => {
+      if (error instanceof SyntaxError) return null
+      throw error
     })
-
-    const body = await response.json().catch(() => null)
     if (!response.ok) {
       const code = body?.error?.code ?? `http_${response.status}`
       const msg = body?.error?.message ?? `Request failed with status ${response.status}.`
@@ -210,13 +259,14 @@ export async function runScraper({
       break
     }
 
-    const chargeResult = await charge({ eventName: spec.eventName, count: 1 })
-    eventsCharged += 1
     pagesFetched += 1
-
     await pushData(records)
     itemsPushed += records.length
 
+    const chargeResult = await charge({ eventName: spec.eventName, count: 1 })
+    if (chargeResult?.chargedCount !== 0) {
+      eventsCharged += 1
+    }
     if (chargeResult?.eventChargeLimitReached) {
       stoppedReason = 'charge_limit_reached'
       break

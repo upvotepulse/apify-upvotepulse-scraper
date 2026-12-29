@@ -1,9 +1,83 @@
 {
   "actorSpecification": 1,
-  "fields": {},
+  "fields": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": ["id", "fullname", "created_utc", "observed_at"],
+    "properties": {
+      "id": { "type": "string", "minLength": 1, "maxLength": 32 },
+      "fullname": { "type": "string", "minLength": 1, "maxLength": 40 },
+      "kind": { "type": "string", "enum": ["post", "comment"], "description": "Record type in user_posts results." },
+      "created_utc": { "type": "string", "format": "date-time" },
+      "observed_at": { "type": "string", "format": "date-time" },
+      "author": { "type": "string" },
+      "score": { "type": "integer" },
+      "permalink": { "type": ["string", "null"] },
+      "stickied": { "type": "boolean" },
+      "subreddit": { "type": "string", "minLength": 1, "maxLength": 64 },
+      "title": { "type": "string" },
+      "selftext": { "type": "string" },
+      "num_comments": { "type": "integer", "minimum": 0 },
+      "url": { "type": "string", "minLength": 1 },
+      "upvote_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+      "link_flair_text": { "type": ["string", "null"] },
+      "domain": { "type": ["string", "null"] },
+      "is_self": { "type": "boolean" },
+      "is_video": { "type": "boolean" },
+      "over_18": { "type": "boolean" },
+      "spoiler": { "type": "boolean" },
+      "locked": { "type": "boolean" },
+      "removed_by_category": { "type": ["string", "null"] },
+      "post_id": { "type": "string", "minLength": 1, "maxLength": 32 },
+      "parent_id": { "type": ["string", "null"] },
+      "depth": { "type": "integer", "minimum": 0 },
+      "body": { "type": "string" },
+      "is_submitter": { "type": "boolean" },
+      "distinguished": { "type": ["string", "null"] },
+      "collapsed_reason": { "type": ["string", "null"] },
+      "username": { "type": "string", "minLength": 1, "maxLength": 64 },
+      "link_karma": { "type": "integer" },
+      "comment_karma": { "type": "integer" },
+      "total_karma": { "type": "integer" },
+      "verified": { "type": "boolean" },
+      "has_verified_email": { "type": ["boolean", "null"] },
+      "is_gold": { "type": "boolean" },
+      "is_mod": { "type": "boolean" },
+      "is_suspended": { "type": "boolean" },
+      "icon_img": { "type": ["string", "null"] },
+      "public_description": { "type": ["string", "null"] }
+    },
+    "oneOf": [
+      {
+        "title": "Post",
+        "required": ["subreddit", "title", "selftext", "author", "score", "num_comments", "permalink", "url"],
+        "properties": {
+          "kind": { "const": "post" },
+          "permalink": { "type": "string", "minLength": 1 }
+        }
+      },
+      {
+        "title": "Comment",
+        "required": ["post_id", "parent_id", "depth", "author", "body", "score"],
+        "properties": { "kind": { "const": "comment" } }
+      },
+      {
+        "title": "User overview",
+        "required": ["username", "link_karma", "comment_karma", "total_karma", "verified"],
+        "not": { "required": ["kind"] }
+      }
+    ]
+  },
   "views": {
     "overview": {
       "title": "Reddit Data Overview",
+      "transformation": {
+        "fields": ["fullname", "kind", "author", "username", "title", "body", "score", "total_karma", "created_utc"]
+      },
+      "display": { "component": "table" }
+    },
+    "posts": {
+      "title": "Posts",
       "transformation": {
         "fields": [
           "id",
@@ -12,12 +86,34 @@
           "author",
           "score",
           "num_comments",
+          "upvote_ratio",
           "permalink",
           "created_utc"
         ]
       },
       "display": {
-        "component": "table"
+        "component": "table",
+        "properties": { "permalink": { "format": "link" } }
+      }
+    },
+    "comments": {
+      "title": "Comments",
+      "transformation": {
+        "fields": ["id", "post_id", "parent_id", "depth", "author", "body", "score", "permalink", "created_utc"]
+      },
+      "display": {
+        "component": "table",
+        "properties": { "permalink": { "format": "link" } }
+      }
+    },
+    "user_overview": {
+      "title": "User Overview",
+      "transformation": {
+        "fields": ["username", "total_karma", "link_karma", "comment_karma", "verified", "created_utc", "public_description", "observed_at"]
+      },
+      "display": {
+        "component": "table",
+        "properties": { "verified": { "format": "boolean" } }
       }
     }
   }
