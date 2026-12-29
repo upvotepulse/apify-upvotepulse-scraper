@@ -1,6 +1,6 @@
 # Reddit Public Data Scraper — Posts, Comments & Search
 
-Read-only Apify Actor powered by [UpvotePulse](https://upvotepulse.com) returning clean, normalized JSON from public Reddit pages.
+Read-only Apify Actor powered by [UpvotePulse](https://upvotepulse.com/) returning clean, normalized JSON from public Reddit pages.
 
 The Actor publisher configures `UPVOTEPULSE_API_KEY` as an encrypted secret in Apify Console. Buyers pay exclusively through Apify Pay-Per-Event and need no API key or separate UpvotePulse account.
 
